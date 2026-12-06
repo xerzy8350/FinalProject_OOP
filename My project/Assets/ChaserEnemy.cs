@@ -4,7 +4,7 @@ public class ChaserEnemy : Enemy
 {
     protected override void Move()
     {
-        transform.position = Vector2.MoveTowards(
-            transform.position, target.position, speed * Time.deltaTime);
+        Vector2 dir = ((Vector2)target.position - rb.position).normalized;
+        rb.linearVelocity = dir * speed;
     }
 }

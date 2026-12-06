@@ -1,13 +1,27 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public abstract class Enemy : MonoBehaviour, IDamageable
 {
+    // รายชื่อศัตรูที่ยังมีชีวิตทั้งหมด ให้อาวุธใช้หาเป้าหมาย (Data Structure: List)
+    public static readonly List<Enemy> Active = new List<Enemy>();
+
     [SerializeField] protected int maxHp = 3;
     [SerializeField] protected float speed = 2f;
-    [SerializeField] protected int scoreValue = 10;
+    [SerializeField] protected int contactDamage = 1;
 
     protected int currentHp;
     protected Transform target;
+    protected Rigidbody2D rb;
+
+    protected virtual void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    protected virtual void OnEnable()  { Active.Add(this); }
+    protected virtual void OnDisable() { Active.Remove(this); }
 
     protected virtual void Start()
     {
@@ -16,9 +30,10 @@ public abstract class Enemy : MonoBehaviour, IDamageable
         if (player != null) target = player.transform;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (target != null) Move();
+        else rb.linearVelocity = Vector2.zero;
     }
 
     // คลาสลูกต้องเขียนวิธีเคลื่อนที่ของตัวเอง (Polymorphism)
@@ -33,5 +48,11 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     protected virtual void Die()
     {
         Destroy(gameObject);
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.gameObject.TryGetComponent(out PlayerHealth player))
+            player.TakeDamage(contactDamage);
     }
 }

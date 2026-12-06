@@ -6,6 +6,11 @@ public class Bullet : MonoBehaviour
     [SerializeField] private int damage = 1;
     [SerializeField] private float lifeTime = 2f;
 
+        public void Init(int dmg)
+    {
+        damage = dmg;
+    }
+
     private void Start()
     {
         Destroy(gameObject, lifeTime);
