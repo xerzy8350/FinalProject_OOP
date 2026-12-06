@@ -183,3 +183,4 @@ MonoBehaviour:
   maxHp: 3
   speed: 2
   contactDamage: 1
+  gemPrefab: {fileID: 1701463985058352266, guid: 55ad001e16dae1b4abe854fa6b63adae, type: 3}

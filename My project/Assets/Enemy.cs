@@ -10,6 +10,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     [SerializeField] protected int maxHp = 3;
     [SerializeField] protected float speed = 2f;
     [SerializeField] protected int contactDamage = 1;
+    [SerializeField] protected ExperienceGem gemPrefab;
 
     protected int currentHp;
     protected Transform target;
@@ -41,15 +42,17 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     public void TakeDamage(int amount)
     {
+        if (currentHp <= 0) return;
         currentHp -= amount;
         if (currentHp <= 0) Die();
     }
 
     protected virtual void Die()
     {
+        if (gemPrefab != null)
+            Instantiate(gemPrefab, transform.position, Quaternion.identity);
         Destroy(gameObject);
     }
-
     private void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.TryGetComponent(out PlayerHealth player))
