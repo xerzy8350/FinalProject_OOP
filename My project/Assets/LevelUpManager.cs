@@ -8,6 +8,7 @@ public class LevelUpManager : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private Button[] optionButtons;
     [SerializeField] private TMP_Text[] optionLabels;
+    [SerializeField] private Image[] optionIcons;
     [SerializeField] private GameObject player;
 
     private Weapon[] weapons;
@@ -43,6 +44,11 @@ public class LevelUpManager : MonoBehaviour
 
             Weapon w = choices[i];
             optionLabels[i].text = w.GetUpgradeText();
+            if (optionIcons != null && i < optionIcons.Length && optionIcons[i] != null)
+            {
+                optionIcons[i].sprite = w.Icon;
+                optionIcons[i].enabled = w.Icon != null;
+            }
             optionButtons[i].onClick.RemoveAllListeners();
             optionButtons[i].onClick.AddListener(() => Choose(w));
         }

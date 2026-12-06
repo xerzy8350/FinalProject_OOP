@@ -4,6 +4,7 @@ using UnityEngine;
 public abstract class Weapon : MonoBehaviour
 {
     [SerializeField] private string weaponName = "Weapon";
+    [SerializeField] private Sprite icon;
     [SerializeField] protected int damage = 1;
     [SerializeField] protected int damagePerLevel = 1;
     [SerializeField] protected float cooldown = 1f;
@@ -13,6 +14,7 @@ public abstract class Weapon : MonoBehaviour
     private float timer;
 
     public string WeaponName => weaponName;
+    public Sprite Icon => icon;
     public int Level => level;
     public bool IsOwned => enabled;   // ติ๊กคอมโพเนนต์ = มีอาวุธนี้แล้ว
     public bool IsMaxed => IsOwned && level >= maxLevel;
