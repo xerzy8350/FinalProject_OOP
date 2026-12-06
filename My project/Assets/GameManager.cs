@@ -42,6 +42,8 @@ public class GameManager : MonoBehaviour
         isPlaying = false;
         gameOverPanel.SetActive(true);
         Time.timeScale = 0f;
+        SoundManager.StopMusic();
+        SoundManager.Play(Sfx.GameOver);
     }
 
     private void Win()
@@ -49,10 +51,13 @@ public class GameManager : MonoBehaviour
         isPlaying = false;
         winPanel.SetActive(true);
         Time.timeScale = 0f;
+        SoundManager.StopMusic();
+        SoundManager.Play(Sfx.Win);
     }
 
     public void Restart()
     {
+        SoundManager.Play(Sfx.Click);
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }

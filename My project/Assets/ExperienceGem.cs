@@ -31,6 +31,7 @@ public class ExperienceGem : MonoBehaviour
         {
             exp.AddXP(xpValue);
             Effects.Burst(transform.position, new Color(0.5f, 0.78f, 1f), 3, 2f, 0.07f);
+            SoundManager.Play(Sfx.Gem);
             Destroy(gameObject);
         }
     }

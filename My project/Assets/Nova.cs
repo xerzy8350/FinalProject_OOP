@@ -18,6 +18,7 @@ public class Nova : Weapon
                                    Quaternion.Euler(0, 0, offset + step * i));
             b.Init(damage);
         }
+        SoundManager.Play(Sfx.Nova);
     }
 
     public override void LevelUp()

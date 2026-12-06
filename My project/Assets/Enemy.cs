@@ -66,6 +66,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
         if (hitFlash != null) hitFlash.Flash();
         Effects.DamageNumber(transform.position, amount, Color.white);
+        SoundManager.Play(Sfx.Hit);
         ApplyKnockback();
 
         if (currentHp <= 0) Die();

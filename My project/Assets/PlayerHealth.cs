@@ -38,6 +38,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         if (hitFlash != null) hitFlash.Flash();
         CameraShake.Shake(0.15f, 0.2f);
+        SoundManager.Play(Sfx.Hurt);
         Effects.DamageNumber(transform.position, amount, new Color(1f, 0.35f, 0.35f));
 
         if (currentHp <= 0) Die();

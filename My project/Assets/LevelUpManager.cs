@@ -55,6 +55,7 @@ public class LevelUpManager : MonoBehaviour
     {
         if (w.IsOwned) w.LevelUp();
         else w.Unlock();
+        SoundManager.Play(Sfx.Select);
 
         pendingLevelUps--;
         panel.SetActive(false);

@@ -16,6 +16,7 @@ public class MagicWand : Weapon
 
         Bullet bullet = Instantiate(bulletPrefab, transform.position, Quaternion.Euler(0, 0, angle));
         bullet.Init(damage);
+        SoundManager.Play(Sfx.Shoot);
     }
 
     private Enemy FindNearestEnemy()
