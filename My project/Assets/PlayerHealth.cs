@@ -34,7 +34,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void Die()
     {
-        Debug.Log("Game Over");
-        gameObject.SetActive(false); // เดี๋ยวค่อยทำหน้า Game Over
+        GameManager.Instance.GameOver();
     }
 }

@@ -3,19 +3,26 @@ using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
-    [SerializeField] private List<Enemy> enemyPrefabs;
+    [System.Serializable]
+    private class SpawnEntry
+    {
+        public Enemy prefab;
+        public float unlockTime;   // วินาทีที่เริ่มเกิดได้
+    }
+
+    [SerializeField] private List<SpawnEntry> spawnTable;
     [SerializeField] private Transform player;
     [SerializeField] private float spawnRadius = 12f;
     [SerializeField] private float startInterval = 1.5f;
     [SerializeField] private float minInterval = 0.2f;
-    [SerializeField] private float rampTime = 300f; // ใช้กี่วินาทีจนเกิดถี่สุด
+    [SerializeField] private float rampTime = 300f;
 
     private float timer;
     private float elapsed;
 
     private void Update()
     {
-        if (player == null || !player.gameObject.activeInHierarchy) return;
+        if (player == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return;
 
         elapsed += Time.deltaTime;
         timer -= Time.deltaTime;
@@ -29,7 +36,13 @@ public class EnemySpawner : MonoBehaviour
 
     private void Spawn()
     {
-        Enemy prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Count)];
+        List<Enemy> available = new List<Enemy>();
+        foreach (SpawnEntry entry in spawnTable)
+            if (elapsed >= entry.unlockTime) available.Add(entry.prefab);
+
+        if (available.Count == 0) return;
+
+        Enemy prefab = available[Random.Range(0, available.Count)];
         Vector2 pos = (Vector2)player.position + Random.insideUnitCircle.normalized * spawnRadius;
         Instantiate(prefab, pos, Quaternion.identity);
     }
