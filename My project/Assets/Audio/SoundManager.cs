@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // ชนิดของเสียงประกอบทั้งหมดในเกม
 public enum Sfx
@@ -22,11 +21,17 @@ public class SoundManager : MonoBehaviour
         public float minInterval = 0.03f;
     }
 
+    private const string MusicKey = "MusicVolume";
+    private const string SfxKey = "SfxVolume";
+    private const float DefaultUserVolume = 0.8f;
+
     public static SoundManager Instance { get; private set; }
 
     [SerializeField] private List<SoundEntry> sounds = new List<SoundEntry>();
     [SerializeField] private AudioClip music;
+    [Tooltip("ความดังพื้นฐานของเพลง (คูณกับค่าที่ผู้เล่นตั้งในหน้า Settings)")]
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
+    [Tooltip("ความดังพื้นฐานของเสียงประกอบ (คูณกับค่าที่ผู้เล่นตั้งในหน้า Settings)")]
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.8f;
     [SerializeField] private int voiceCount = 12;
 
@@ -36,7 +41,23 @@ public class SoundManager : MonoBehaviour
     private AudioSource[] voices;
     private AudioSource musicSource;
     private int nextVoice;
-    private bool muted;
+
+    // ค่าที่ผู้เล่นตั้ง (0-1) บันทึกไว้ใน PlayerPrefs จึงจำค่าได้แม้ปิดเกม
+    public static float MusicVolume
+    {
+        get => PlayerPrefs.GetFloat(MusicKey, DefaultUserVolume);
+        set
+        {
+            PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(value));
+            if (Instance != null) Instance.ApplyMusicVolume();
+        }
+    }
+
+    public static float SfxVolume
+    {
+        get => PlayerPrefs.GetFloat(SfxKey, DefaultUserVolume);
+        set => PlayerPrefs.SetFloat(SfxKey, Mathf.Clamp01(value));
+    }
 
     private void Awake()
     {
@@ -55,8 +76,9 @@ public class SoundManager : MonoBehaviour
         musicSource = gameObject.AddComponent<AudioSource>();
         musicSource.clip = music;
         musicSource.loop = true;
-        musicSource.volume = musicVolume;
         musicSource.playOnAwake = false;
+        musicSource.ignoreListenerPause = true;
+        ApplyMusicVolume();
     }
 
     private void Start()
@@ -64,14 +86,14 @@ public class SoundManager : MonoBehaviour
         if (music != null) musicSource.Play();
     }
 
-    private void Update()
+    private void OnDestroy()
     {
-        // กด M เพื่อปิด/เปิดเสียงทั้งหมด
-        if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
-        {
-            muted = !muted;
-            AudioListener.volume = muted ? 0f : 1f;
-        }
+        PlayerPrefs.Save();
+    }
+
+    private void ApplyMusicVolume()
+    {
+        musicSource.volume = musicVolume * MusicVolume;
     }
 
     public static void Play(Sfx id)
@@ -97,6 +119,6 @@ public class SoundManager : MonoBehaviour
         nextVoice = (nextVoice + 1) % voices.Length;
 
         source.pitch = 1f + Random.Range(-s.pitchVariance, s.pitchVariance);
-        source.PlayOneShot(s.clip, s.volume * sfxVolume);
+        source.PlayOneShot(s.clip, s.volume * sfxVolume * SfxVolume);
     }
 }
