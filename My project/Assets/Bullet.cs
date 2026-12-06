@@ -29,6 +29,7 @@ public class Bullet : MonoBehaviour
         if (target != null)
         {
             target.TakeDamage(damage);
+            Effects.Burst(transform.position, new Color(1f, 0.82f, 0.4f), 4, 3f, 0.08f);
             Destroy(gameObject);
         }
     }

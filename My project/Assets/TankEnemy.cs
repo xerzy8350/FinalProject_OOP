@@ -10,16 +10,21 @@ public class TankEnemy : Enemy
         rb.linearVelocity = dir * speed;
     }
 
-    protected override void Die()
+    // ตัวใหญ่ดรอปเจมหลายเม็ด
+    protected override void DropLoot()
     {
-        if (gemPrefab != null)
+        if (gemPrefab == null) return;
+        for (int i = 0; i < gemDropCount; i++)
         {
-            for (int i = 0; i < gemDropCount; i++)
-            {
-                Vector2 pos = (Vector2)transform.position + Random.insideUnitCircle * 0.6f;
-                Instantiate(gemPrefab, pos, Quaternion.identity);
-            }
+            Vector2 pos = (Vector2)transform.position + Random.insideUnitCircle * 0.6f;
+            Instantiate(gemPrefab, pos, Quaternion.identity);
         }
-        Destroy(gameObject);
+    }
+
+    // ตายแล้วระเบิดใหญ่กว่าและกล้องสั่น
+    protected override void SpawnDeathEffect()
+    {
+        Effects.Burst(transform.position, deathColor, 28, 6f, 0.22f);
+        CameraShake.Shake(0.2f, 0.25f);
     }
 }

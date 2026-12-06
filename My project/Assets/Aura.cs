@@ -1,9 +1,17 @@
+using System.Text;
 using UnityEngine;
 
 public class Aura : Weapon
 {
     [SerializeField] private float radius = 1.5f;
+    [SerializeField] private float radiusPerLevel = 0.3f;
     [SerializeField] private Transform visual;
+
+    // Awake ทำงานแม้คอมโพเนนต์ถูกปิดอยู่ จึงซ่อนวงออร่าไว้ก่อนที่จะได้อาวุธนี้
+    private void Awake()
+    {
+        if (visual != null && !enabled) visual.gameObject.SetActive(false);
+    }
 
     private void OnEnable()
     {
@@ -32,8 +40,20 @@ public class Aura : Weapon
     public override void LevelUp()
     {
         base.LevelUp();
-        radius += 0.3f;
+        radius += radiusPerLevel;
         UpdateVisual();
+    }
+
+    protected override void AppendCurrentStats(StringBuilder sb)
+    {
+        base.AppendCurrentStats(sb);
+        AddStat(sb, "Range", $"{radius:0.#}");
+    }
+
+    protected override void AppendUpgradeStats(StringBuilder sb)
+    {
+        base.AppendUpgradeStats(sb);
+        AddChange(sb, "Range", $"{radius:0.#}", $"{radius + radiusPerLevel:0.#}");
     }
 
     private void UpdateVisual()

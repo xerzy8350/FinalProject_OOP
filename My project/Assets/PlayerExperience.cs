@@ -21,6 +21,7 @@ public class PlayerExperience : MonoBehaviour
             currentXp -= xpToNext;
             level++;
             xpToNext = Mathf.RoundToInt(xpToNext * 1.3f) + 2;
+            Effects.Burst(transform.position, new Color(1f, 0.85f, 0.4f), 30, 6f, 0.18f);
             levelUpManager.RequestLevelUp();
         }
     }

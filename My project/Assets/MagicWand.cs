@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 
 public class MagicWand : Weapon
@@ -34,9 +35,26 @@ public class MagicWand : Weapon
         return nearest;
     }
 
+    // ยิงเร็วขึ้นทุกเลเวล (ใช้สูตรเดียวกันทั้งตอนอัปเกรดจริงและตอนแสดงบนการ์ด)
+    private float NextCooldown() => Mathf.Max(0.2f, cooldown * 0.85f);
+
     public override void LevelUp()
     {
         base.LevelUp();
-        cooldown = Mathf.Max(0.2f, cooldown * 0.85f); // ยิงเร็วขึ้นทุกเลเวล
+        cooldown = NextCooldown();
+    }
+
+    protected override void AppendCurrentStats(StringBuilder sb)
+    {
+        base.AppendCurrentStats(sb);
+        AddStat(sb, "Cooldown", $"{cooldown:0.##}s");
+    }
+
+    protected override void AppendUpgradeStats(StringBuilder sb)
+    {
+        base.AppendUpgradeStats(sb);
+        float next = NextCooldown();
+        if (next < cooldown)
+            AddChange(sb, "Cooldown", $"{cooldown:0.##}s", $"{next:0.##}s");
     }
 }
